@@ -1,0 +1,4 @@
+node_modules
+logs
+.env
+baileys_auth*

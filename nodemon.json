@@ -1,0 +1,6 @@
+{
+  "watch": ["src/**/*.ts", "package.json"],
+  "ignore": ["baileys_auth/**/*", "node_modules/**/*", "*.log", "dist/**/*"],
+  "ext": "js,json",
+  "delay": 1000
+}
