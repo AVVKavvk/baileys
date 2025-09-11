@@ -152,7 +152,14 @@ export class MultiWhatsAppService {
 
       for (const msg of upsert.messages) {
         if (!msg.message) continue;
-        if (msg.key.fromMe) continue;
+        if (msg.key.fromMe) {
+          console.log("Me sending");
+          console.log(msg);
+        } else {
+          console.log("Me receiving");
+
+          console.log(msg);
+        }
 
         try {
           //   const whatsappMessage = this.parseWhatsAppMessage(msg, sessionId);
@@ -226,6 +233,44 @@ export class MultiWhatsAppService {
       await this.sendMessage(sessionId, to, { text: messageText });
     } catch (error) {
       console.error(`Error sending response in session ${sessionId}:`, error);
+    }
+  }
+
+  public async sendTextAndImageMessage(
+    sessionId: string,
+    jid: string,
+    base64Image?: string,
+    text?: string
+  ): Promise<void> {
+    const session = this.sessionManager.getSession(sessionId);
+    if (!session || !session.socket || !session.isConnected) {
+      throw new Error(`Session ${sessionId} not connected`);
+    }
+
+    let imageBuffer: Buffer | undefined;
+    if (base64Image) {
+      const base64Data = base64Image.replace(/^data:image\/[a-z]+;base64,/, "");
+      imageBuffer = Buffer.from(base64Data, "base64");
+    }
+
+    if (imageBuffer && text) {
+      // send image with caption
+      await session.socket.sendMessage(jid, {
+        image: imageBuffer,
+        caption: text,
+        mimetype: "image/jpeg",
+      });
+    } else if (imageBuffer) {
+      // send image only
+      await session.socket.sendMessage(jid, {
+        image: imageBuffer,
+        mimetype: "image/jpeg",
+      });
+    } else if (text) {
+      // send text only
+      await session.socket.sendMessage(jid, { text });
+    } else {
+      throw new Error("No message content provided (text or image required)");
     }
   }
 

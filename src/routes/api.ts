@@ -227,6 +227,52 @@ router.post("/sessions/:sessionId/send", async (req, res) => {
     });
   }
 });
+// Send message to specific session
+router.post("/sessions/:sessionId/send/te-im", async (req, res) => {
+  try {
+    const { sessionId } = req.params;
+    const { phoneNumber } = req.body;
+    const base64String = req.body.base64String || "";
+    const text = req.body.text || "";
+
+    if (!phoneNumber) {
+      return res.status(400).json({
+        success: false,
+        error: "Phone number and message are required",
+      });
+    }
+
+    const whatsappService = req.app.get(
+      "multiWhatsappService"
+    ) as MultiWhatsAppService;
+    const session = whatsappService.getSessionInfo(sessionId);
+
+    if (!session || !session.isConnected) {
+      return res.status(400).json({
+        success: false,
+        error: "Session not found or not connected",
+      });
+    }
+
+    const jid = `${phoneNumber}@s.whatsapp.net`;
+    await whatsappService.sendTextAndImageMessage(
+      sessionId,
+      jid,
+      base64String,
+      text
+    );
+
+    res.json({
+      success: true,
+      message: "Message sent successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: "Failed to send message",
+    });
+  }
+});
 
 // Get session by API key
 router.get("/sessions/by-api-key/:apiKey", async (req, res) => {
